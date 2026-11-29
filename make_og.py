@@ -94,11 +94,12 @@ def raceme(cx, top, length, width):
     tipr = width * 0.16
     dr.ellipse([(cx - tipr, top + length - tipr), (cx + tipr, top + length + tipr)], fill=GOLD)
 
-raceme(70, 26, 300, 52)
-raceme(178, 44, 210, 40)
-raceme(1132, 22, 322, 56)
-raceme(1040, 48, 196, 36)
-raceme(266, 70, 120, 26)
+# raceme bodies must END above the wordmark glyph band (dr.text top = 205):
+# (cx, top, length, width) with top+length <= 200 for any cx inside the text x-span.
+_RACEMES = [(52, 26, 300, 46), (150, 28, 170, 34), (266, 70, 120, 26),
+            (1156, 22, 322, 56), (1040, 48, 150, 34)]
+for _cx, _t, _l, _w in _RACEMES:
+    raceme(_cx, _t, _l, _w)
 
 # hairline gold rule
 dr.line([(90, 442), (1110, 442)], fill=GOLD, width=2)
@@ -116,6 +117,16 @@ while True:
 assert tw <= 1020, f"wordmark {tw}px hard-fits 1020"
 dr.text(((W - tw) / 2 - box[0], 205), wm, font=f, fill=CREAM)
 assert 40 <= size <= 126, f"wordmark size band {size}"
+_WM_SIZE = size
+
+# permanent gate: no raceme body may intrude on the wordmark glyph box
+_gx = (W - tw) / 2 - box[0]
+_gband = (_gx + box[0] - 4, 205 + box[1] - 4, _gx + box[2] + 4, 205 + box[3] + 4)
+for _cx, _t, _l, _w in _RACEMES:
+    _rx1, _rx2 = _cx - _w * 0.68, _cx + _w * 0.68
+    _ry1, _ry2 = _t, _t + _l + _w * 0.16 + 3
+    if not (_rx2 < _gband[0] or _rx1 > _gband[2] or _ry2 < _gband[1] or _ry1 > _gband[3]):
+        raise AssertionError(f"raceme cx={_cx} bbox ({_rx1:.0f},{_ry1},{_rx2:.0f},{_ry2:.0f}) overlaps wordmark glyph box {_gband}")
 
 # tagline
 tl = "For those who appreciate wisteria and sunshine"
