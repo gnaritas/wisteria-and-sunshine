@@ -1,0 +1,9 @@
+{
+  "name": "wisteria-and-sunshine-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Wisteria and Sunshine — Grand Rapids MI European-inspired boutique (template v2)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
